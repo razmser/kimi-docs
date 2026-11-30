@@ -2,7 +2,7 @@
 
 Markdown mirror of [Kimi's documentation](https://platform.kimi.ai/docs/get-your-api-key).
 
-Contains **113 pages**, discovered from the [page index](https://platform.kimi.ai/docs/llms.txt) and [supplementary index](https://platform.kimi.ai/docs/sitemap.xml).
+Contains **118 pages**, discovered from the [page index](https://platform.kimi.ai/docs/llms.txt) and [supplementary index](https://platform.kimi.ai/docs/sitemap.xml).
 
 Links to mirrored pages point to local files; external links and images remain online. Code examples and OpenAPI blocks are preserved.
 
@@ -35,6 +35,11 @@ Generated files are replaced by the next successful sync. Original content belon
 - [Remove project member](admin-api/project-member-remove.md)
 - [Update project member role](admin-api/project-member-update-role.md)
 - [List project members](admin-api/project-members.md)
+- [Create project model rate limit](admin-api/project-model-limit-create.md)
+- [Delete project model rate limit](admin-api/project-model-limit-delete.md)
+- [Update project model rate limit](admin-api/project-model-limit-update.md)
+- [Get project model rate limit](admin-api/project-model-limit.md)
+- [List project model rate limits](admin-api/project-model-limits.md)
 - [Update project spend limit](admin-api/project-spend-limits-update.md)
 - [Get project spend limit](admin-api/project-spend-limits.md)
 - [Update project](admin-api/project-update.md)

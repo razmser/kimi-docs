@@ -302,6 +302,7 @@ components:
             - api_key_inactive
             - insufficient_scope
             - resource_not_found
+            - model_limit_not_found
             - member_not_found
             - project_not_found
             - key_not_found
