@@ -27,7 +27,7 @@ This example combines two kinds of tools:
 
 Custom tools describe arguments with JSON Schema. Setting `additionalProperties` to `false` and listing mandatory fields in `required` reduces invalid arguments.
 
-When your inventory grows to dozens or hundreds of tools, do not send every schema in every request. Follow [Kimi K3 Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md) and [Dynamically Loaded Tools](use-dynamic-tool-loading.md) to retrieve candidates first and load them on demand.
+When your inventory grows to dozens or hundreds of tools, do not send every schema in every request. Follow [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md) and [Dynamically Loaded Tools](use-dynamic-tool-loading.md) to retrieve candidates first and load them on demand.
 
 ## Design the Prompt
 
@@ -315,4 +315,4 @@ For further optimization:
 * expose only tools needed for the current task and avoid overlapping tools;
 * validate tool inputs in your application and return structured errors so the model can correct arguments;
 * use [Dynamically Loaded Tools](use-dynamic-tool-loading.md) for large inventories;
-* before using `tool_choice`, reasoning effort, or related controls, check [Kimi K3 Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md) and the [Model Parameter Reference](../api/models-overview.md).
+* before using `tool_choice`, reasoning effort, or related controls, check [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md) and the [Model Parameter Reference](../api/models-overview.md).

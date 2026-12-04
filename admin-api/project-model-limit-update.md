@@ -274,34 +274,42 @@ components:
           type: integer
           format: uint64
           minimum: 0
+          maximum: 9007199254740991
           nullable: true
           description: >-
             Maximum tokens per minute (TPM). Omit to keep the current value; 0
-            or null means unlimited; a positive integer sets the limit.
+            or null means unlimited; a positive integer sets the limit. Maximum:
+            9007199254740991.
         max_input_token_per_minute:
           type: integer
           format: uint64
           minimum: 0
+          maximum: 9007199254740991
           nullable: true
           description: >-
             Maximum input tokens per minute (ITPM). Omit to keep the current
             value; 0 or null means unlimited; a positive integer sets the limit.
+            Maximum: 9007199254740991.
         max_request_per_minute:
           type: integer
           format: uint64
           minimum: 0
+          maximum: 9007199254740991
           nullable: true
           description: >-
             Maximum requests per minute (RPM). Omit to keep the current value; 0
-            or null means unlimited; a positive integer sets the limit.
+            or null means unlimited; a positive integer sets the limit. Maximum:
+            9007199254740991.
         max_concurrency:
           type: integer
           format: uint64
           minimum: 0
+          maximum: 9007199254740991
           nullable: true
           description: >-
             Maximum concurrent requests. Omit to keep the current value; 0 or
-            null means unlimited; a positive integer sets the limit.
+            null means unlimited; a positive integer sets the limit. Maximum:
+            9007199254740991.
       description: At least one field is required.
     OrgProjectModelLimit:
       type: object
@@ -324,22 +332,34 @@ components:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum tokens per minute (TPM). 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum tokens per minute (TPM). 0 means unlimited. Maximum:
+            9007199254740991.
         max_input_token_per_minute:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum input tokens per minute (ITPM). 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum input tokens per minute (ITPM). 0 means unlimited. Maximum:
+            9007199254740991.
         max_request_per_minute:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum requests per minute (RPM). 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum requests per minute (RPM). 0 means unlimited. Maximum:
+            9007199254740991.
         max_concurrency:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum concurrent requests. 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum concurrent requests. 0 means unlimited. Maximum:
+            9007199254740991.
     OrgWriteErrorResponse:
       type: object
       required:

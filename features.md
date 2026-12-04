@@ -41,7 +41,7 @@ See each linked page for supported models, API formats, regional availability, a
 | [Custom tool calling](guide/use-kimi-api-to-complete-tool-calls.md) | Define function tools, execute model-requested calls in your application, and return the results to the model. |
 | ↳ [Tool choice](guide/use-tool-choice.md) | Use `tool_choice` to let the model select tools automatically, require a call, or disable tool use. |
 | ↳ [Dynamic tool loading](guide/use-dynamic-tool-loading.md) | Append tool definitions on demand to reduce token usage and preserve prefix caching. |
-| ↳ [Kimi K3 tool calling best practices](guide/kimi-k3-tool-calling-best-practice.md) | Design tool workflows with dynamic loading, `tool_choice`, and reasoning effort. |
+| ↳ [Kimi API tool calling best practices](guide/tool-calling-best-practices.md) | Design tool workflows with dynamic loading, `tool_choice`, and reasoning effort. |
 | [Official tools](guide/use-official-tools.md) | Configure and call official Kimi Open Platform tools through the Chat Completions API. |
 | [Web search](guide/best-practices-for-web-search.md) | Choose a search API, control costs, and improve queries and parameters for your scenario. |
 | ↳ [Web Search Basic](api/tools-search.md) | Get structured search results such as page titles, summaries, sites, and URLs through a standalone endpoint. |

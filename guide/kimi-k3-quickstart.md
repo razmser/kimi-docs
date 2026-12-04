@@ -427,7 +427,7 @@ For token pricing details, refer to [Model Pricing](../pricing/chat.md).
 >
 > Inject tool definitions on demand.
 
-> [card] [Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md)
+> [card] [Tool Calling Best Practices](tool-calling-best-practices.md)
 >
 > Combine tool-calling features.
 

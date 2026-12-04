@@ -2,11 +2,11 @@
 > Fetch the complete documentation index at: https://platform.kimi.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Kimi K3 API Tool Calling Best Practices
+# Kimi API Tool Calling Best Practices
 
 > When your agent has a large tool inventory, combine dynamic loading, tool_choice, and reasoning effort in the tool-calling flow.
 
-When your agent has access to dozens or hundreds of tools, don't put every tool definition into the request — they eat up context and make the model more likely to pick the wrong tool. This guide walks through a tool-orchestration setup on Kimi K3: retrieve candidate tools with a search tool first, then inject tool definitions into the conversation on demand.
+When your agent has access to dozens or hundreds of tools, don't put every tool definition into the request — they eat up context and make the model more likely to pick the wrong tool. This guide walks through a tool-orchestration setup with the Kimi API: retrieve candidate tools with a search tool first, then inject tool definitions into the conversation on demand.
 
 ## Declare a search tool, not all your tools
 
@@ -76,17 +76,11 @@ When `search_tools` returns candidate tools, your application inserts the full d
 }
 ```
 
-Dynamic declarations use exactly the same format as the top-level `tools` field — no second schema to maintain — and coexist with globally declared tools. Dynamic tool declarations apply per request and are not retained by the server. In the next request, the client can keep the original declaration so the tool remains available and the prefix cache can be reused, or remove it. If the tool is not declared elsewhere, the model cannot call that tool, and the changed prefix may miss the cache. See [Dynamically Loaded Tools](use-dynamic-tool-loading.md) for full usage.
-
-> [!NOTE]
->
-> The cache is stored in blocks: any partial block that does not fill a whole block cannot be written to the cache and is billed as a cache miss. See [Context Caching](context-caching.md) for details.
+Injected tools coexist with the global tools declared at the top level. Dynamic declarations apply per request and are not retained by the server; keep the declaration unchanged in subsequent requests if you want the tool to remain available and preserve prefix cache hits. See [Dynamically Loaded Tools](use-dynamic-tool-loading.md) for format requirements, cache behavior, and error details.
 
 ## Pick the reasoning effort for the task
 
-The top-level `reasoning_effort` request field supports `low`, `high`, and `max`, with `max` as the default.
-
-Decide on this setting before the conversation starts. Appending a dynamic tool declaration to the end of `messages` does not affect the cached prefix; removing or modifying an earlier tool declaration may affect cache hits after the point of change. Changing `tool_choice` does not invalidate the prefix cache. See [Reasoning Effort](use-reasoning-effort.md) for configuration details.
+The top-level `reasoning_effort` request field supports `low`, `high`, and `max`, with `max` as the default. Decide on this setting based on task complexity before the conversation starts. See [Reasoning Effort](use-reasoning-effort.md) for configuration details.
 
 ## The complete flow
 

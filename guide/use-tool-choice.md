@@ -18,7 +18,7 @@ Use this when your workflow must go through the tool path — for example, manda
 }
 ```
 
-The model must call at least one tool in this turn. Make sure the request declares at least one callable tool. A typical use is the tool-search pattern: set `"required"` on the first turn to force the model to call `search_tools`, then switch back to `"auto"` after retrieval — see [Kimi K3 API Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md).
+The model must call at least one tool in this turn. Make sure the request declares at least one callable tool. A typical use is the tool-search pattern: set `"required"` on the first turn to force the model to call `search_tools`, then switch back to `"auto"` after retrieval — see [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md).
 
 ## Forbid tool calls: `"none"`
 
@@ -138,7 +138,7 @@ The following example declares a weather tool and uses `tool_choice: "required"`
 
 ## Related reading
 
-* [Kimi K3 API Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md): combined practices for dynamic loading, tool\_choice, and reasoning effort
+* [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md): combined practices for dynamic loading, tool\_choice, and reasoning effort
 * [Dynamically Loaded Tools](use-dynamic-tool-loading.md): inject tool definitions on demand when you have a large tool inventory, reducing token usage and improving tool-selection accuracy
 * [Use Kimi API for Tool Calls](use-kimi-api-to-complete-tool-calls.md): the complete tool-calling workflow and examples
 * [Model Parameter Reference](../api/models-overview.md): per-model support for the `tool_choice` parameter

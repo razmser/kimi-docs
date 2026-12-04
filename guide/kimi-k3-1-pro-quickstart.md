@@ -515,7 +515,7 @@ See [Official Tools](use-official-tools.md) for the complete client and API cont
 >
 > Inject tool definitions on demand.
 
-> [card] [Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md)
+> [card] [Tool Calling Best Practices](tool-calling-best-practices.md)
 >
 > Combine tool-calling features.
 

@@ -280,22 +280,34 @@ components:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum tokens per minute (TPM). 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum tokens per minute (TPM). 0 means unlimited. Maximum:
+            9007199254740991.
         max_input_token_per_minute:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum input tokens per minute (ITPM). 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum input tokens per minute (ITPM). 0 means unlimited. Maximum:
+            9007199254740991.
         max_request_per_minute:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum requests per minute (RPM). 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum requests per minute (RPM). 0 means unlimited. Maximum:
+            9007199254740991.
         max_concurrency:
           type: integer
           format: uint64
           minimum: 0
-          description: Maximum concurrent requests. 0 means unlimited.
+          maximum: 9007199254740991
+          description: >-
+            Maximum concurrent requests. 0 means unlimited. Maximum:
+            9007199254740991.
     OrgReadErrorBody:
       type: object
       required:

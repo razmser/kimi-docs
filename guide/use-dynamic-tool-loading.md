@@ -8,7 +8,7 @@
 
 When your application needs a large number of tools, declaring all of them up front in the top-level `tools` field of every request leads to **Tool Definition Bloat**: every request carries the descriptions and parameter schemas of all tools, driving up token usage, and the more candidate tools there are, the more likely the model picks the wrong tool or constructs invalid call arguments.
 
-Dynamically Loaded Tools let you **inject tools on demand** during a conversation: start with only a few core tools, and insert additional tools into `messages` when the conversation actually needs them, which reduces token usage and improves tool-selection accuracy at the same time. Because tool declarations are only ever **appended** to the end of `messages`, the existing conversation prefix stays unchanged, so dynamic loading does not break the prefix cache you have already built up and can be combined with [Context Caching](context-caching.md) to further reduce cost and latency. For the reasoning behind this design (lazy loading, tool registry) and combined practices, see [Kimi K3 API Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md).
+Dynamically Loaded Tools let you **inject tools on demand** during a conversation: start with only a few core tools, and insert additional tools into `messages` when the conversation actually needs them, which reduces token usage and improves tool-selection accuracy at the same time. Because tool declarations are only ever **appended** to the end of `messages`, the existing conversation prefix stays unchanged, so dynamic loading does not break the prefix cache you have already built up and can be combined with [Context Caching](context-caching.md) to further reduce cost and latency. For the reasoning behind this design (lazy loading, tool registry) and combined practices, see [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md).
 
 ![Dynamically loaded tools at a glance: fetch only the tools you need, when you need them](https://mintcdn.com/moonshotai/shUqCColwVByinAO/assets/pics/dynamically-loaded-tools.jpg?fit=max\&auto=format\&n=shUqCColwVByinAO\&q=85\&s=a48a51647477d774f628a4516e299aa5)
 
@@ -149,14 +149,9 @@ A few things to know:
 
 ## Implementing tool search with dynamic loading
 
-There is no dedicated tool-search API. If you have a large tool inventory, you can implement tool search yourself by combining a **custom search tool with dynamically loaded tools**:
+There is no dedicated tool search API. If you have a large tool inventory, your backend can implement a `search_tools` function to retrieve candidate tools by keyword during the conversation, and then inject the full declarations of matching tools into `messages` via a `system` message. No matter how large the total tool inventory is, each request then only carries a handful of tool declarations, keeping both the context window and the model's selection pressure under control.
 
-1. Declare only a single `search_tools` function in the top-level `tools` field, implemented by your backend, which returns matching tool names and summaries for a given keyword;
-2. In the system prompt, advertise the searchable keywords (e.g. a tool catalog or domain tags) so the model knows to call `search_tools` first when it needs a tool;
-3. Based on what `search_tools` returns, your application inserts the **full declarations** of the matching tools into `messages` via a `system` message carrying a `tools` field;
-4. The model can then call these newly loaded tools in subsequent generations.
-
-No matter how large the total tool inventory is, each request then only carries a handful of tool declarations, keeping both the context window and the model's selection pressure under control.
+For the complete retrieval workflow, including how to force first-turn retrieval with `tool_choice: "required"` and how to set `reasoning_effort`, see [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md).
 
 ## Impact on context caching
 
@@ -179,12 +174,12 @@ Note that the cache is stored in blocks: any partial block that does not fill a 
 
 * Dynamic tool declarations use **exactly the same format** as global `tools` declarations, so you maintain a single schema and migration stays cheap;
 * A `system` message carrying `tools` also consumes context length, so only inject the tools the current conversation genuinely needs;
-* Dynamically loaded tools are currently supported only on `kimi-k3.1-pro` and `kimi-k3`; requests on models that do not support this capability fail with a `tokenization failed` error;
+* K2-series models (`kimi-k2.6`, `kimi-k2.7-code`, etc., scheduled for full deprecation by the end of December 2026) do not support dynamically loaded tools; requests on these models fail with a `tokenization failed` error. K3 and later models support this capability;
 * A `system` message carrying `tools` must not also carry a `content` field, otherwise the request fails with a 400 error (`cannot be used with content`); with the OpenAI SDK you can pass the `tools` field through directly in `messages`, with no `extra_body` needed.
 
 ## Related reading
 
-* [Kimi K3 API Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md): combined practices for dynamic loading, tool\_choice, and reasoning effort
+* [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md): combined practices for dynamic loading, tool\_choice, and reasoning effort
 * [Tool Choice](use-tool-choice.md): constrain the model's tool-calling behavior with `tool_choice`
 * [Use Kimi API for Tool Calls](use-kimi-api-to-complete-tool-calls.md): the complete tool-calling workflow and examples
 * [Model Parameter Reference](../api/models-overview.md): per-model support for parameters such as `tool_choice`

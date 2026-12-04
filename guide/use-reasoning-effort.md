@@ -75,6 +75,6 @@ For multi-turn conversations and tool calls, K3 requires the complete assistant 
 
 ## Related reading
 
-* [Kimi K3 API Tool Calling Best Practices](kimi-k3-tool-calling-best-practice.md): reasoning-effort configuration guidance for tool-calling scenarios
+* [Kimi API Tool Calling Best Practices](tool-calling-best-practices.md): reasoning-effort configuration guidance for tool-calling scenarios
 * [Thinking Mode](use-thinking-models.md): per-model thinking behavior and Preserved Thinking
 * [Model Parameter Reference](../api/models-overview.md): parameter differences across models
