@@ -167,7 +167,7 @@ Set `MOONSHOT_API_KEY` to the same API key you used in your Claude Code configur
 curl https://api.moonshot.ai/anthropic/v1/messages \
   --header "Authorization: Bearer $MOONSHOT_API_KEY" \
   --header "Content-Type: application/json" \
-  --data '{"model": "kimi-k3.1-pro", "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}'
+  --data '{"model": "kimi-k3", "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}'
 ```
 
 A normal JSON response means the endpoint and credential both work; a 401 means the API key is invalid or does not match the platform. Once confirmed, start Claude Code and enter `/status`:

@@ -4,7 +4,7 @@
 
 # Features overview
 
-> Explore Kimi Open Platform capabilities for model inference, tool calling, integrations, and operations, with links to the relevant guides.
+> Explore Kimi Open Platform capabilities across model inference, tool calling, integrations, and Hosted Agents, with links to the relevant guides.
 
 Use this page to discover the capabilities available on Kimi Open Platform and open the relevant documentation. If you are new to the platform, start with the [Quickstart](get-your-api-key.md). For endpoint definitions, see the [API overview](api/overview.md).
 
@@ -81,6 +81,27 @@ See each linked page for supported models, API formats, regional availability, a
 | [Admin API](guide/org-admin-api.md) | Automate member, project, and key management, plus billing, usage, and audit queries, in your existing enterprise systems. |
 | [Zero Data Retention (ZDR)](guide/zero-data-retention.md) | Learn about the zero data retention mode available to enterprise customers. |
 
+## Hosted Agents features
+
+Kimi Hosted Agents provides the agent runtime harness as a managed cloud service. See the [Overview](hosted-agents/overview.md) for product architecture and use cases, or start with the [Quickstart](hosted-agents/quickstart.md). You can also work with Hosted Agents through the [Console](hosted-agents/console.md) or [kha CLI](hosted-agents/kha.md); if you are moving from a custom agent loop, see the [Migration Guide](hosted-agents/migration.md).
+
+| Feature | Description |
+| - | - |
+| [Agents](hosted-agents/agents.md) | Create, update, version, and archive hosted agent configurations. |
+| [Permissions](hosted-agents/permissions.md) | Configure tools to run automatically or wait for client confirmation before execution, and inspect permission evaluation results. |
+| [Skills](hosted-agents/skills.md) | Mount versioned skill packages onto agents to extend capabilities on demand. |
+| [MCP](hosted-agents/mcp.md) | Declare MCP servers and inject credentials from vaults so agents can call third-party MCP tools. |
+| [Plugins](hosted-agents/plugins.md) | Create, manage, and reference official or custom plugins and configure them on agents. |
+| [Tools](hosted-agents/tools.md) | Use built-in and custom tools, with on-demand loading for tool definitions. |
+| [Execution environments](hosted-agents/environments.md) | Configure preinstalled packages, network access policies, and setup scripts for cloud environments, or run on your own infrastructure with [self-hosted environments](hosted-agents/self-hosted-environments.md). |
+| [Sessions](hosted-agents/sessions.md) | Create sessions, bind execution environments and resources, send tasks, manage session lifecycles, or cancel the active turn. |
+| [Event stream](hosted-agents/event-stream.md) | Subscribe to session and thread events over SSE, read historical events, and resume from a cursor after disconnects. |
+| [Vaults](hosted-agents/vaults.md) | Store third-party service credentials, bind vaults to sessions, and manage authorization, rotation, and archiving. |
+| [Files](hosted-agents/files.md) | Upload files, mount them into sessions, and browse or download session files. |
+| [Memory](hosted-agents/memory.md) | Create cross-session memory stores, manage versioned memory files, and consolidate memories automatically with [Dreams](hosted-agents/dreams.md). |
+| [Multi-agent orchestration](hosted-agents/multiagent-orchestration.md) | Configure task delegation between agents, run subthreads within a session, and observe execution status. |
+| [Triggers](hosted-agents/triggers.md) | Run agents on a cron schedule or on demand, inspect trigger runs, and manage triggers. |
+
 ## Related indexes
 
 | Index | Description |
@@ -89,5 +110,6 @@ See each linked page for supported models, API formats, regional availability, a
 | [API overview](api/overview.md) | Review service URLs, authentication, API compatibility, and the complete endpoint list. |
 | [Model parameter reference](api/models-overview.md) | Compare default parameters, supported ranges, and usage constraints across model families. |
 | [Model inference pricing](pricing/chat.md) | Review pricing for model tokens and context caching. |
+| [Hosted Agents pricing](pricing/hosted-agents.md) | Review pricing for model tokens, sandbox runtime, and plugin calls. |
 | [Top-up and rate limits](pricing/limits.md) | Review top-up methods, rate limits, and related rules. |
 | [Troubleshooting](guide/troubleshooting.md) | Resolve common issues with accounts, billing, authentication, model parameters, rate limits, and connectivity. |

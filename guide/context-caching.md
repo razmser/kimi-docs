@@ -6,7 +6,7 @@
 
 > Learn when to use Kimi API context caching and what it costs, improve cache hit rates, choose between the 5m and 1h TTL options, and inspect cache usage.
 
-In document Q\&A, coding agents, and multi-turn conversations, content such as product documentation, codebases, tool definitions, and system prompts is typically sent repeatedly. Passing it again with every request not only lengthens the context but also incurs input charges over and over. Context Caching reuses these repeated request prefixes. Cached content is billed at a lower price: for `kimi-k3`, the cache-hit price is only **one-tenth** of the cache-miss price, which lowers the cost of high-frequency calls.
+In document Q\&A, coding agents, and multi-turn conversations, content such as product documentation, codebases, tool definitions, and system prompts is typically sent repeatedly. Passing it again with every request not only lengthens the context but also incurs input charges over and over. Context Caching reuses these repeated request prefixes. Cached content is billed at a lower price: for `kimi-k3.1-pro`, the cache-hit price is only **one-tenth** of the cache-miss price, which lowers the cost of high-frequency calls.
 
 With this platform upgrade, Cache Write is billed as a separate item, and two cache TTL (time to live) options are offered: `5m` and `1h`. You can choose a TTL based on the interval between calls, keeping cache costs transparent and making savings easy to observe.
 
@@ -41,21 +41,21 @@ Caches cannot be cleared manually. A cached prefix expires automatically after i
 
 ## Pricing
 
-Cache Write is billed as a separate item. For `kimi-k3`, the cache-related prices are:
+Cache Write is billed as a separate item. For `kimi-k3.1-pro`, the cache-related prices are:
 
 | Billing item | Price per 1M tokens | Description |
 | - | - | - |
-| Input (cache miss) | \$3.00 | The portion of a request that misses the cache (billed per request) |
-| Cache Write (`5m`) | \$3.00 | Charged once when the prefix is first written; valid for 5 minutes, and each hit resets the validity to 5 minutes |
-| Cache Write (`1h`) | \$6.00 | Charged once when the prefix is first written; valid for 1 hour, and each hit resets the validity to 1 hour |
-| Cached Input (cache hit) | \$0.30 | The portion of a request served from cache (billed per request) |
+| Input (cache miss) | \$2.00 | The portion of a request that misses the cache (billed per request) |
+| Cache Write (`5m`) | \$2.00 | Charged once when the prefix is first written; valid for 5 minutes, and each hit resets the validity to 5 minutes |
+| Cache Write (`1h`) | \$4.00 | Charged once when the prefix is first written; valid for 1 hour, and each hit resets the validity to 1 hour |
+| Cached Input (cache hit) | \$0.20 | The portion of a request served from cache (billed per request) |
 
 For the complete prices of other models and billing items, see [Model Inference Pricing](../pricing/chat.md).
 
 Cache costs come down to two points:
 
 * **Total cost stays the same**: splitting out Cache Write makes billing transparent. The write cost was already included in the input price, so existing requests cost the same overall.
-* **Every hit saves money**: cached input costs one-tenth of uncached input. For `kimi-k3`, the hit portion is billed as Cached Input (\$0.30 per 1M tokens), saving \$2.70 per 1M tokens on each hit.
+* **Every hit saves money**: cached input costs one-tenth of uncached input. For `kimi-k3.1-pro`, the hit portion is billed as Cached Input (\$0.20 per 1M tokens), saving \$1.80 per 1M tokens on each hit.
 
 ## Choose between 5m and 1h
 
@@ -67,11 +67,11 @@ Cache Write supports two TTLs: `5m` and `1h`. When `prompt_cache_options` is omi
 
 Here is the math for `1h` (assuming a 1M-token prefix): with just two more hits within the hour, `1h` costs less than `5m`; the more hits, the more you save.
 
-* Choosing `1h` over `5m`, the only extra cost is the write fee: \$3.00 more (\$6.00 vs \$3.00).
-* Each cache hit then cuts that portion of input from \$3.00 to \$0.30, saving \$2.70.
-* So: one hit saves \$2.70; two hits save \$5.40, and after subtracting the extra \$3.00, choosing `1h` over `5m` nets \$2.40.
+* Choosing `1h` over `5m`, the only extra cost is the write fee: \$2.00 more (\$4.00 vs \$2.00).
+* Each cache hit then cuts that portion of input from \$2.00 to \$0.20, saving \$1.80.
+* So: one hit saves \$1.80; two hits save \$3.60, and after subtracting the extra \$2.00, choosing `1h` over `5m` nets \$1.60.
 
-![Cumulative cost comparison between 5m and 1h: after 2 cache hits, 1h is the cheaper option](https://mintcdn.com/moonshotai/Kbc2mmMvtCxH-fhA/assets/pics/context-caching/ttl-5m-vs-1h.png?fit=max\&auto=format\&n=Kbc2mmMvtCxH-fhA\&q=85\&s=7e8f2742931a41ff9d33c1da68979f62)
+![Cumulative cost comparison between 5m and 1h: after 2 cache hits, 1h is the cheaper option](https://mintcdn.com/moonshotai/FL7PBJefHbDvSkaP/assets/pics/context-caching/ttl-5m-vs-1h.png?fit=max\&auto=format\&n=FL7PBJefHbDvSkaP\&q=85\&s=37f4e3ed3553a9959e96d8160bacdcb2)
 
 A cache entry's TTL is locked at first write and cannot be changed later: when the same prefix hits, the entry is renewed for free under the original TTL, and any new portion continues to be written under the locked TTL. Only after the existing entry fully expires can the prefix be rewritten with a new TTL.
 
@@ -139,7 +139,7 @@ For streaming Chat Completions API requests, set `stream_options.include_usage=t
 >
 > When the same prefix hits the cache under the same TTL:
 >
-> * The hit portion is not charged Cache Write fees again; it is billed only at the Cached Input rate (about 1/10 of the cache-miss rate for `kimi-k3`);
+> * The hit portion is not charged Cache Write fees again; it is billed only at the Cached Input rate (about 1/10 of the cache-miss rate for `kimi-k3.1-pro`);
 > * A hit within the validity period automatically renews the cache under the original TTL, at no extra cost.
 >
 > For example, the first request writes a `1h` cache entry and pays one write fee; if a request 30 minutes later hits the cache, the entry is renewed for another hour from that point, and subsequent requests are billed only at the cache-hit rate.

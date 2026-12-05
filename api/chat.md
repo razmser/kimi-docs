@@ -925,9 +925,6 @@ components:
                     Number of tokens written to the cache by this request.
                     Billed according to the TTL at write time; see
                     prompt_cache_options
-              required:
-                - cached_tokens
-                - cache_write_tokens
     ChatCompletionChunk:
       type: object
       properties:
@@ -985,9 +982,6 @@ components:
                     Number of tokens written to the cache by this request.
                     Billed according to the TTL at write time; see
                     prompt_cache_options
-              required:
-                - cached_tokens
-                - cache_write_tokens
     ErrorResponse:
       type: object
       properties:

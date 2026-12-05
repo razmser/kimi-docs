@@ -40,5 +40,6 @@ No. Please note the following exceptions:
 
 1. **Batch Job service**: The [Batch API](use-batch-api.md) does not support ZDR for batch jobs.
 2. **Directly uploaded images and videos**: ZDR cannot be guaranteed for images or videos submitted directly through the [File Upload API](../api/files-upload.md).
-3. **Operational data**: Operational data, such as security logs and [billing records](account-and-payments.md), is outside the scope of zero data retention.
-4. **Third-party services**: Data processed by third-party models, connectors, or plugins is not covered by this ZDR policy.
+3. **Kimi Hosted Agents**: ZDR cannot be guaranteed for data processed with [Kimi Hosted Agents](../hosted-agents/quickstart.md).
+4. **Operational data**: Operational data, such as security logs and [billing records](account-and-payments.md), is outside the scope of zero data retention.
+5. **Third-party services**: Data processed by third-party models, [connectors](../hosted-agents/mcp.md), or [plugins](../hosted-agents/plugins.md) is not covered by this ZDR policy.
