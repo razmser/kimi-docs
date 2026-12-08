@@ -129,9 +129,9 @@ When creating sessions via the API, you also send an initial message event to st
 
 The **Environments** page displays each environment's ID, name, status, scope, creation time, and update time. You can search environments, filter by scope and status, and choose whether to include archived environments.
 
-Click **New environment** to create an environment. In the dialog, select an **Execution mode** (**Cloud hosted** is managed by the platform and ready to use by default; **Self-hosted** runs workers on your own infrastructure), enter a **Name**, and optionally configure a description, **Packages**, **Network** access (including proxies), and a **Setup script**. After creating or updating a cloud environment, wait until its status changes to `Ready` before selecting it for a session. For detailed configuration options, see [Execution Environments](environments.md).
+Click **New environment** to create an environment. In the dialog, select an **Execution mode** (**Cloud hosted** is managed by the platform and ready to use by default; **Self-hosted** runs workers on your own infrastructure), enter a **Name**, and optionally configure a description, **Packages**, **Network** access (including proxies), and a **Setup script**, then click **New environment** to save. After creating or updating a cloud environment, wait until its status changes to `Ready` before selecting it for a session. For detailed configuration options, see [Execution Environments](environments.md).
 
-![New environment dialog: configure execution mode, packages, network, and setup script](https://mintcdn.com/moonshotai/FL7PBJefHbDvSkaP/assets/pics/console/new-environment.png?fit=max\&auto=format\&n=FL7PBJefHbDvSkaP\&q=85\&s=3d9fd64d7ed4d22c4a9e06974d742b29)
+![New environment dialog: configure execution mode, packages, network, and setup script](https://mintcdn.com/moonshotai/b81JJZuO65bj5t55/assets/pics/console/new-environment.png?fit=max\&auto=format\&n=b81JJZuO65bj5t55\&q=85\&s=9fb286a196df8610e753f7ba221814a7)
 
 To use a self-hosted environment, click an environment's row to open its details page and generate work keys on the **Worker** tab; see [Self-Hosted Environments](self-hosted-environments.md) for connection steps.
 
@@ -153,7 +153,7 @@ Click **New memory store** to create a memory store and write its first memory f
 
 ![Memory page: click New memory store in the top-right corner](https://mintcdn.com/moonshotai/FL7PBJefHbDvSkaP/assets/pics/console/memory-store-list.png?fit=max\&auto=format\&n=FL7PBJefHbDvSkaP\&q=85\&s=f48e698b34675719aa4fe4b1a907d504)
 
-![New memory store dialog: name, optional description, file path, and initial content](https://mintcdn.com/moonshotai/FL7PBJefHbDvSkaP/assets/pics/console/new-memory-store.png?fit=max\&auto=format\&n=FL7PBJefHbDvSkaP\&q=85\&s=0036588185d29637b1d95770afd5f8b7)
+![New memory store dialog: name, optional description, file path, and initial content](https://mintcdn.com/moonshotai/b81JJZuO65bj5t55/assets/pics/console/new-memory-store.png?fit=max\&auto=format\&n=b81JJZuO65bj5t55\&q=85\&s=c16a8e4a4265618d41961866f8aefcbf)
 
 Click a memory store's row to open its details page, where you can configure automatic consolidation and manage memory files:
 

@@ -46,7 +46,7 @@ Kimi Hosted Agents provides a managed harness and runtime environments so teams 
 
 ## Accelerate development with official skills and plugins
 
-Kimi Hosted Agents provides 140+ official skills and 30+ official plugins covering web search, specialized data queries, office document processing, and content generation. Developers can attach them on demand instead of integrating each tool from scratch. Beyond official skills and plugins, you can also configure custom skills, custom plugins, MCP servers, and custom tools to connect proprietary tools and data sources to your workflows.
+Kimi Hosted Agents provides 360+ official skills and 80+ official plugins covering web search, specialized data queries, office document processing, and content generation. Developers can attach them on demand instead of integrating each tool from scratch. Beyond official skills and plugins, you can also configure custom skills, custom plugins, MCP servers, and custom tools to connect proprietary tools and data sources to your workflows.
 
 ![Data sources and task categories covered by official skills and plugins](https://mintcdn.com/moonshotai/FL7PBJefHbDvSkaP/assets/pics/hosted-agents/overview/official-skills-plugins.png?fit=max\&auto=format\&n=FL7PBJefHbDvSkaP\&q=85\&s=eb50d241da7a637fee7c8b7d5f9deddd)
 
