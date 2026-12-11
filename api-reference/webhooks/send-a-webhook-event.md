@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://platform.kimi.ai/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://platform.kimi.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1210,7 +1218,1157 @@ tags:
   - name: Triggers
     description: Create, configure, and run Triggers.
 paths: {}
+webhooks:
+  event:
+    post:
+      tags:
+        - Webhooks
+      summary: Send a Webhook event
+      description: >-
+        Sends an event notification to the configured HTTPS URL. Before parsing
+        the body, verify its original bytes using HMAC-SHA256 according to the
+        [Standard Webhooks
+        specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md).
+        Accept timestamps within five minutes of the current time, and
+        deduplicate by event ID. Return a 2xx response to acknowledge receipt.
+      operationId: deliverWebhook
+      parameters:
+        - name: Webhook-Id
+          in: header
+          required: true
+          description: Event ID, matching the `id` field in the body.
+          schema:
+            type: string
+          example: whev_01h455vb4pex5vsknk084sn02q
+        - name: Webhook-Timestamp
+          in: header
+          required: true
+          description: Time this request was sent, as Unix seconds. Updated on each retry.
+          schema:
+            type: integer
+            format: int64
+          example: 1793836800
+        - name: Webhook-Signature
+          in: header
+          required: true
+          description: >-
+            Standard Webhooks v1 signature computed from the event ID,
+            timestamp, and original body bytes.
+          schema:
+            type: string
+          example: v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEvent'
+            example:
+              type: event
+              id: whev_01h455vb4pex5vsknk084sn02q
+              created_at: '2026-11-05T00:00:00Z'
+              data:
+                type: agent.updated
+                id: agent_01h455vb4pex5vsknk084sn02q
+                project_id: proj_01h455vb4pex5vsknk084sn02q
+        description: Signed Webhook event notification.
+      responses:
+        2XX:
+          description: The receiver returned a response.
+        default:
+          description: The receiver returned a response.
+      security: []
 components:
+  schemas:
+    WebhookEvent:
+      type: object
+      required:
+        - type
+        - id
+        - created_at
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - event
+          description: Message type, always `event`.
+          examples:
+            - event
+        id:
+          type: string
+          minLength: 1
+          description: Event ID.
+          examples:
+            - whev_01h455vb4pex5vsknk084sn02q
+        created_at:
+          type: string
+          format: date-time
+          description: Time the resource change occurred.
+          examples:
+            - '2026-11-05T00:00:00Z'
+        data:
+          $ref: '#/components/schemas/WebhookEventData'
+          description: Event data, including the event type and resource ID.
+          examples:
+            - type: agent.updated
+              id: agent_01h455vb4pex5vsknk084sn02q
+              project_id: proj_01h455vb4pex5vsknk084sn02q
+      description: >-
+        A Webhook notification. The same event has the same ID and data across
+        recipients and retries. Notifications may arrive more than once, out of
+        order, or not at all. Deduplicate by event ID and query the resource for
+        its current state.
+    WebhookEventData:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/SessionStatusRunStartedEventData'
+        - $ref: '#/components/schemas/SessionStatusIdledEventData'
+        - $ref: '#/components/schemas/SessionStatusTerminatedEventData'
+        - $ref: '#/components/schemas/SessionThreadCreatedEventData'
+        - $ref: '#/components/schemas/SessionThreadIdledEventData'
+        - $ref: '#/components/schemas/SessionThreadTerminatedEventData'
+        - $ref: '#/components/schemas/SessionUpdatedEventData'
+        - $ref: '#/components/schemas/SessionDeletedEventData'
+        - $ref: '#/components/schemas/VaultCreatedEventData'
+        - $ref: '#/components/schemas/VaultArchivedEventData'
+        - $ref: '#/components/schemas/VaultDeletedEventData'
+        - $ref: '#/components/schemas/VaultCredentialCreatedEventData'
+        - $ref: '#/components/schemas/VaultCredentialArchivedEventData'
+        - $ref: '#/components/schemas/VaultCredentialDeletedEventData'
+        - $ref: '#/components/schemas/VaultCredentialRefreshFailedEventData'
+        - $ref: '#/components/schemas/AgentCreatedEventData'
+        - $ref: '#/components/schemas/AgentUpdatedEventData'
+        - $ref: '#/components/schemas/AgentArchivedEventData'
+        - $ref: '#/components/schemas/TriggerCreatedEventData'
+        - $ref: '#/components/schemas/TriggerUpdatedEventData'
+        - $ref: '#/components/schemas/TriggerPausedEventData'
+        - $ref: '#/components/schemas/TriggerUnpausedEventData'
+        - $ref: '#/components/schemas/TriggerArchivedEventData'
+        - $ref: '#/components/schemas/TriggerRunStartedEventData'
+        - $ref: '#/components/schemas/TriggerRunSucceededEventData'
+        - $ref: '#/components/schemas/TriggerRunFailedEventData'
+        - $ref: '#/components/schemas/TriggerRunSkippedEventData'
+        - $ref: '#/components/schemas/EnvironmentCreatedEventData'
+        - $ref: '#/components/schemas/EnvironmentUpdatedEventData'
+        - $ref: '#/components/schemas/EnvironmentBuildEndedEventData'
+        - $ref: '#/components/schemas/EnvironmentArchivedEventData'
+        - $ref: '#/components/schemas/EnvironmentDeletedEventData'
+        - $ref: '#/components/schemas/MemoryStoreCreatedEventData'
+        - $ref: '#/components/schemas/MemoryStoreArchivedEventData'
+        - $ref: '#/components/schemas/MemoryStoreDeletedEventData'
+      discriminator:
+        propertyName: type
+        mapping:
+          session.status_run_started: '#/components/schemas/SessionStatusRunStartedEventData'
+          session.status_idled: '#/components/schemas/SessionStatusIdledEventData'
+          session.status_terminated: '#/components/schemas/SessionStatusTerminatedEventData'
+          session.thread_created: '#/components/schemas/SessionThreadCreatedEventData'
+          session.thread_idled: '#/components/schemas/SessionThreadIdledEventData'
+          session.thread_terminated: '#/components/schemas/SessionThreadTerminatedEventData'
+          session.updated: '#/components/schemas/SessionUpdatedEventData'
+          session.deleted: '#/components/schemas/SessionDeletedEventData'
+          vault.created: '#/components/schemas/VaultCreatedEventData'
+          vault.archived: '#/components/schemas/VaultArchivedEventData'
+          vault.deleted: '#/components/schemas/VaultDeletedEventData'
+          vault_credential.created: '#/components/schemas/VaultCredentialCreatedEventData'
+          vault_credential.archived: '#/components/schemas/VaultCredentialArchivedEventData'
+          vault_credential.deleted: '#/components/schemas/VaultCredentialDeletedEventData'
+          vault_credential.refresh_failed: '#/components/schemas/VaultCredentialRefreshFailedEventData'
+          agent.created: '#/components/schemas/AgentCreatedEventData'
+          agent.updated: '#/components/schemas/AgentUpdatedEventData'
+          agent.archived: '#/components/schemas/AgentArchivedEventData'
+          trigger.created: '#/components/schemas/TriggerCreatedEventData'
+          trigger.updated: '#/components/schemas/TriggerUpdatedEventData'
+          trigger.paused: '#/components/schemas/TriggerPausedEventData'
+          trigger.unpaused: '#/components/schemas/TriggerUnpausedEventData'
+          trigger.archived: '#/components/schemas/TriggerArchivedEventData'
+          trigger_run.started: '#/components/schemas/TriggerRunStartedEventData'
+          trigger_run.succeeded: '#/components/schemas/TriggerRunSucceededEventData'
+          trigger_run.failed: '#/components/schemas/TriggerRunFailedEventData'
+          trigger_run.skipped: '#/components/schemas/TriggerRunSkippedEventData'
+          environment.created: '#/components/schemas/EnvironmentCreatedEventData'
+          environment.updated: '#/components/schemas/EnvironmentUpdatedEventData'
+          environment.build_ended: '#/components/schemas/EnvironmentBuildEndedEventData'
+          environment.archived: '#/components/schemas/EnvironmentArchivedEventData'
+          environment.deleted: '#/components/schemas/EnvironmentDeletedEventData'
+          memory_store.created: '#/components/schemas/MemoryStoreCreatedEventData'
+          memory_store.archived: '#/components/schemas/MemoryStoreArchivedEventData'
+          memory_store.deleted: '#/components/schemas/MemoryStoreDeletedEventData'
+      description: Event data. The `type` field identifies the event.
+    SessionStatusRunStartedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - session.status_run_started
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Session ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Session entered the running state.
+      title: Session started running
+    SessionStatusIdledEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - stop_reason
+      properties:
+        type:
+          type: string
+          enum:
+            - session.status_idled
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Session ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        stop_reason:
+          $ref: '#/components/schemas/WebhookStopReason'
+          description: Why execution stopped.
+      description: A Session became idle or its stop reason changed.
+      title: Session became idle
+    SessionStatusTerminatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - session.status_terminated
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Session ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Session entered the terminated state.
+      title: Session terminated
+    SessionThreadCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - session_id
+      properties:
+        type:
+          type: string
+          enum:
+            - session.thread_created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Child Thread ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        session_id:
+          type: string
+          minLength: 1
+          description: ID of the Session the child Thread belongs to.
+      description: A child Thread was created.
+      title: Child Thread created
+    SessionThreadIdledEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - session_id
+        - stop_reason
+      properties:
+        type:
+          type: string
+          enum:
+            - session.thread_idled
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Child Thread ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        session_id:
+          type: string
+          minLength: 1
+          description: ID of the Session the child Thread belongs to.
+        stop_reason:
+          $ref: '#/components/schemas/WebhookStopReason'
+          description: Why execution stopped.
+      description: A child Thread became idle or its stop reason changed.
+      title: Child Thread became idle
+    SessionThreadTerminatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - session_id
+      properties:
+        type:
+          type: string
+          enum:
+            - session.thread_terminated
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Child Thread ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        session_id:
+          type: string
+          minLength: 1
+          description: ID of the Session the child Thread belongs to.
+      description: A child Thread was terminated.
+      title: Child Thread terminated
+    SessionUpdatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - session.updated
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Session ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Session's title or Agent overrides changed.
+      title: Session updated
+    SessionDeletedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - session.deleted
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Session ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: The Session was permanently deleted.
+      title: Session deleted
+    VaultCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault.created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Vault ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Vault was created.
+      title: Vault created
+    VaultArchivedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault.archived
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Vault ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Vault was archived.
+      title: Vault archived
+    VaultDeletedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault.deleted
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Vault ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Vault was permanently deleted.
+      title: Vault deleted
+    VaultCredentialCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - vault_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault_credential.created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Credential ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        vault_id:
+          type: string
+          minLength: 1
+          description: ID of the Vault the Credential belongs to.
+      description: A Credential was created.
+      title: Credential created
+    VaultCredentialArchivedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - vault_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault_credential.archived
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Credential ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        vault_id:
+          type: string
+          minLength: 1
+          description: ID of the Vault the Credential belongs to.
+      description: A Credential was archived.
+      title: Credential archived
+    VaultCredentialDeletedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - vault_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault_credential.deleted
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Credential ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        vault_id:
+          type: string
+          minLength: 1
+          description: ID of the Vault the Credential belongs to.
+      description: A Credential was permanently deleted.
+      title: Credential deleted
+    VaultCredentialRefreshFailedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - vault_id
+      properties:
+        type:
+          type: string
+          enum:
+            - vault_credential.refresh_failed
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Credential ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        vault_id:
+          type: string
+          minLength: 1
+          description: ID of the Vault the Credential belongs to.
+      description: >-
+        Automatic refresh of an OAuth Credential stopped after a permanent
+        error.
+      title: Credential refresh failed
+    AgentCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - agent.created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Agent ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: An Agent was created.
+      title: Agent created
+    AgentUpdatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - agent.updated
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Agent ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A new Agent version was published.
+      title: Agent version published
+    AgentArchivedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - agent.archived
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Agent ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: An Agent was archived.
+      title: Agent archived
+    TriggerCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger.created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Trigger was created.
+      title: Trigger created
+    TriggerUpdatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger.updated
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Trigger configuration was updated.
+      title: Trigger configuration updated
+    TriggerPausedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger.paused
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Trigger was paused manually or automatically.
+      title: Trigger paused
+    TriggerUnpausedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger.unpaused
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Trigger was resumed.
+      title: Trigger resumed
+    TriggerArchivedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger.archived
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Trigger was archived.
+      title: Trigger archived
+    TriggerRunStartedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - trigger_id
+        - context
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger_run.started
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger run ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        trigger_id:
+          type: string
+          minLength: 1
+          description: ID of the Trigger the run belongs to.
+        context:
+          $ref: '#/components/schemas/TriggerRunContext'
+          description: How this Trigger run was started.
+      description: A Trigger run started.
+      title: Trigger run started
+    TriggerRunSucceededEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - trigger_id
+        - context
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger_run.succeeded
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger run ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        trigger_id:
+          type: string
+          minLength: 1
+          description: ID of the Trigger the run belongs to.
+        context:
+          $ref: '#/components/schemas/TriggerRunContext'
+          description: How this Trigger run was started.
+      description: >-
+        A Trigger run created or reused a Session and submitted its input. This
+        does not indicate that the Session finished its task.
+      title: Trigger run succeeded
+    TriggerRunFailedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - trigger_id
+        - context
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger_run.failed
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger run ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        trigger_id:
+          type: string
+          minLength: 1
+          description: ID of the Trigger the run belongs to.
+        context:
+          $ref: '#/components/schemas/TriggerRunContext'
+          description: How this Trigger run was started.
+      description: A Trigger run failed.
+      title: Trigger run failed
+    TriggerRunSkippedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - trigger_id
+        - context
+      properties:
+        type:
+          type: string
+          enum:
+            - trigger_run.skipped
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Trigger run ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        trigger_id:
+          type: string
+          minLength: 1
+          description: ID of the Trigger the run belongs to.
+        context:
+          $ref: '#/components/schemas/TriggerRunContext'
+          description: How this Trigger run was started.
+      description: A Trigger run was skipped.
+      title: Trigger run skipped
+    EnvironmentCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - environment.created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Environment ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: An Environment was created.
+      title: Environment created
+    EnvironmentUpdatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - environment.updated
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Environment ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A new Environment configuration version was published.
+      title: Environment version published
+    EnvironmentBuildEndedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+        - version
+        - status
+      properties:
+        type:
+          type: string
+          enum:
+            - environment.build_ended
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Environment ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+        version:
+          type: string
+          description: Configuration version that was built.
+        status:
+          type: string
+          enum:
+            - ready
+            - failed
+          description: 'Build result: `ready` for success or `failed` for failure.'
+      description: >-
+        An Environment snapshot build finished with a ready or failed status,
+        including rebuilds.
+      title: Environment build ended
+    EnvironmentArchivedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - environment.archived
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Environment ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: An Environment was archived.
+      title: Environment archived
+    EnvironmentDeletedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - environment.deleted
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Environment ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: An Environment was permanently deleted.
+      title: Environment deleted
+    MemoryStoreCreatedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - memory_store.created
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Memory Store ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Memory Store was created.
+      title: Memory Store created
+    MemoryStoreArchivedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - memory_store.archived
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Memory Store ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Memory Store was archived.
+      title: Memory Store archived
+    MemoryStoreDeletedEventData:
+      type: object
+      required:
+        - type
+        - id
+        - project_id
+      properties:
+        type:
+          type: string
+          enum:
+            - memory_store.deleted
+          description: Event type.
+        id:
+          type: string
+          minLength: 1
+          description: Memory Store ID.
+        project_id:
+          type: string
+          minLength: 1
+          description: ID of the project the resource belongs to.
+          examples:
+            - proj_01h455vb4pex5vsknk084sn02q
+      description: A Memory Store was permanently deleted.
+      title: Memory Store deleted
+    WebhookStopReason:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - end_turn
+            - canceled
+            - internal_error
+            - requires_action
+          description: >-
+            Stop reason: `end_turn` for a completed turn, `canceled` for
+            cancellation, `internal_error` for an internal error, or
+            `requires_action` when waiting for tool confirmation or a client
+            tool result.
+          examples:
+            - end_turn
+      description: Why a Session or child Thread became idle.
+    TriggerRunContext:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - schedule
+            - manual
+            - system
+          description: >-
+            Run source: `schedule` for a scheduled run, `manual` for a manually
+            started run, or `system` for a system-initiated run.
+          examples:
+            - schedule
+      description: How a Trigger run was started.
   securitySchemes:
     BearerAuth:
       type: http
