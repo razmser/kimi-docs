@@ -216,6 +216,15 @@ Videos support the following formats (MIME types):
 
 We recommend that image resolution does not exceed 4k (4096×2160), and video resolution does not exceed FHD (1920×1080). Resolutions higher than recommended will only cost more time processing the input without improving model understanding performance.
 
+## Keep video duration within limits
+
+The total duration of all videos in a single request cannot exceed 500 seconds (8 minutes 20 seconds):
+
+* **Counted across the entire request**: The 500-second limit applies to all videos combined in one request, not to each video individually. For example, two 250-second videos (500 seconds total) are allowed, while two 300-second videos (600 seconds total) or a single 501-second video will be rejected;
+* **Retained videos in multi-turn conversations**: Videos kept in previous messages are counted again on subsequent requests. If a conversation already exceeds the limit, follow-up prompts may still return the same error;
+* **Mixing videos with other media**: When a request also includes images or other media, shorten the total video duration further to leave processing headroom;
+* **Handling limit errors**: Trim or split long videos into shorter segments, remove older videos from message history, or start a new conversation. Compressing file size or lowering resolution alone does not necessarily resolve a duration limit error.
+
 ## Choose between base64 and file upload
 
 * Due to our overall request body size limitations, very large videos must be processed using the file upload method for visual understanding;
@@ -239,5 +248,6 @@ The following features are not supported or only partially supported:
 Other limitations:
 
 * Image quantity: The Vision model has no limit on the number of images, but ensure that the request body size does not exceed 100M.
+* Total video duration: All videos in a single request cannot exceed 500 seconds (8 minutes 20 seconds) combined. See [Keep video duration within limits](#keep-video-duration-within-limits).
 
 Different models enforce different constraints on parameters such as `temperature`, `top_p`, and `n`; we recommend using the defaults instead of setting them manually. See [Model Parameter Differences](../api/models-overview.md) for details.

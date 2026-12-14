@@ -36,7 +36,7 @@ Complete these prerequisites before you start. Follow the linked official guides
 >
 > Confirm that the account has available balance, then check limits, budgets, and organization settings.
 
-Kimi K3 requires available balance in your account; vouchers granted from new-user verification cannot be used for Kimi K3. Rate limits vary by user tier. See [Rate Limits](../pricing/limits.md). If your organization uses an IP whitelist, see [Manage Your Organization in the Console](org-best-practice.md) and add the public egress IPv4 address of the computer that calls the API.
+Kimi K3 requires available balance in your account. Rate limits vary by user tier. See [Rate Limits](../pricing/limits.md). If your organization uses an IP whitelist, see [Manage Your Organization in the Console](org-best-practice.md) and add the public egress IPv4 address of the computer that calls the API.
 
 ## Step 1: Configure the API key
 

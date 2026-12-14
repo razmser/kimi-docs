@@ -157,6 +157,12 @@ agent:
 >
 > [Use Vision Models](use-kimi-vision-model.md)
 
+> [accordion] Is there a duration limit for video inputs, and how do I handle it?
+>
+> The total duration of all videos in a single request cannot exceed 500 seconds (8 minutes 20 seconds). This limit applies to all videos combined in one request rather than per video. In multi-turn conversations, videos retained in previous messages are also counted on subsequent requests, so follow-up prompts in a conversation that already exceeds the limit may still return the same error.
+>
+> To resolve the error, trim or split long videos into shorter segments, remove older videos from message history, or start a new conversation (compressing file size or lowering resolution alone does not necessarily resolve a duration limit error). See [Keep video duration within limits](use-kimi-vision-model.md#keep-video-duration-within-limits).
+
 > [accordion] When using the `files` API, I want to reference file content with `file_id`
 >
 > We currently do not support referencing file content as context through a file `file_id`.

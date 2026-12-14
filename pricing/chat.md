@@ -64,7 +64,11 @@ Token: the basic unit of text processed by the model. A long word like "antidise
 
 ### Billing Logic
 
-Model inference APIs bill input and output tokens by usage. For K3 series models, cache writes are billed separately by TTL (5min / 1h); cached input is billed at the cache-hit price only, with no additional cache write charge. If you upload a document, extract its content, and pass the extracted content as model input, that content is also billed by usage. File-related APIs (file content extraction and file storage) are **temporarily free**: uploading and extracting a document alone incurs no file API charges. For tips on improving cache hit rates and choosing a TTL tier, see [Best Practices for Context Caching](../guide/context-caching.md).
+* Model inference APIs bill input and output tokens by usage.
+* For K3 series models, cache writes are billed separately by TTL (5min / 1h); cached input is billed at the cache-hit price only, with no additional cache write charge. For tips on improving cache hit rates and choosing a TTL tier, see [Best Practices for Context Caching](../guide/context-caching.md).
+* If you upload a document, extract its content, and pass the extracted content as model input, that content is also billed by usage.
+* File-related APIs (file content extraction and file storage) are **temporarily free**: uploading and extracting a document alone incurs no file API charges.
+* The Kimi API server enforces a 900-second timeout for non-streaming requests. Timed-out requests are still billed based on actual resource consumption, as they have already occupied cluster inference resources. If you frequently encounter timeouts, set `stream = true` to use streaming and receive the response incrementally, reducing the risk of receiving no response because a request timed out.
 
 ## Model Notes
 
