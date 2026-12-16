@@ -12,7 +12,7 @@ agent:
 
 # List daily bills
 
-> Daily bills (one row per calendar day; project_id/key are filter dimensions; see nested model_details for model × token-type × key breakdown) with cursor pagination (`has_more`/`next`). Amounts are in milli-cent; billing data for day T becomes available at 07:00 (UTC+8) on day T+1; earlier returns `400 data_not_ready`.
+> Query organization daily bills by calendar day, with project/API key filters and cursor pagination. See `model_details` for model-level fee details.
 
 > [!NOTE]
 >
@@ -20,7 +20,7 @@ agent:
 
 > [!NOTE]
 >
-> **Readiness and amount semantics**: billing data for day T becomes available at 07:00 (UTC+8) on day T+1; earlier returns `400 data_not_ready`. Amounts are split into cash (`recharge_fee`) and voucher (`voucher_fee`) parts summing to `total_fee` (actual amount charged). The time window is left-closed, right-open, aligned to CST day boundaries.
+> **Readiness and amount semantics**: billing data for day T becomes available at 07:00 (UTC+8) on day T+1; earlier requests return `400 data_not_ready`. Amounts are split into cash (`recharge_fee`) and voucher (`voucher_fee`) parts summing to `total_fee` (actual amount charged). The time window is left-closed, right-open, aligned to UTC+8 day boundaries.
 
 
 ## OpenAPI
@@ -202,11 +202,9 @@ paths:
         - Billing
       summary: List daily bills
       description: >-
-        Daily bills (one row per calendar day; project_id/key are filter
-        dimensions; see nested model_details for model × token-type × key
-        breakdown) with cursor pagination (`has_more`/`next`). Amounts are in
-        milli-cent; billing data for day T becomes available at 07:00 (UTC+8) on
-        day T+1; earlier returns `400 data_not_ready`.
+        Query organization daily bills by calendar day, with project/API key
+        filters and cursor pagination. See `model_details` for model-level fee
+        details.
       operationId: listDailyBillsV2
       parameters:
         - $ref: '#/components/parameters/Start'
@@ -351,7 +349,7 @@ components:
           type: array
           description: >-
             Daily bill rows (one per natural day; see model_details for the
-            breakdown).
+            model × token-type × prompt-context-window × key breakdown).
           items:
             $ref: '#/components/schemas/DailyBillV2'
         has_more:
@@ -404,12 +402,13 @@ components:
           type: array
           description: >-
             Model inference breakdown of the day, one row per model x token type
-            x API key, sorted by model_id, token_type, then key. Only
-            token-metered inference items are included; non-token items
-            (cache-call, tool_call, cache storage) and business-type charges
-            (e.g. BatchAPI) stay in the outer fees only, so outer total_fee
-            minus the sum of model_details fees equals those other charges.
-            Empty array for days without model inference consumption.
+            x prompt context window x API key, sorted by model_id, token_type,
+            prompt_context_windows, then key. Only token-metered inference items
+            are included; non-token items (cache-call, tool_call, cache storage)
+            and business-type charges (e.g. BatchAPI) stay in the outer fees
+            only, so outer total_fee minus the sum of model_details fees equals
+            those other charges. Empty array for days without model inference
+            consumption.
           items:
             $ref: '#/components/schemas/DailyBillModelDetailV2'
     BillingErrorBody:
@@ -455,6 +454,7 @@ components:
         - token_type
         - tokens
         - key
+        - prompt_context_windows
         - total_fee
         - recharge_fee
         - voucher_fee
@@ -484,6 +484,14 @@ components:
         key:
           type: string
           description: Business API key ID.
+        prompt_context_windows:
+          type: string
+          example: le:204800
+          description: >-
+            Prompt context window snapshot for this row. `le:X` means prompt
+            tokens ≤ X, while `gt:X` means prompt tokens > X, where X is the raw
+            token count. Ordinary models and historical rows without a window
+            snapshot return an empty string `""`.
         total_fee:
           type: integer
           format: int64
